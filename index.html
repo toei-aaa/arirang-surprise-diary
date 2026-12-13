@@ -867,7 +867,7 @@ function soloHTML(mi){const m=MEM[mi],sd=SD[mi],bs=SOLO[mi].filter(s=>BY[k(s)]);
  ${bs.length?`<div class="sbts"><span>เพลงเดี่ยวในอัลบั้ม BTS:</span>${bs.map(s=>`<button type="button" data-song="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}
  <p class="small snote">รวมผลงานที่ปล่อยอย่างเป็นทางการ รวมงานฟีทและ OST · บางรายการมีแค่เดือนที่ปล่อย · ไม่นับเพลงในอัลบั้ม BTS · กด ▶ เพื่อค้นหา MV บน YouTube</p>`}
 const PV={set:[],cur:0,name:'',open:null},pv=document.getElementById('pv');
-const av=(m,i)=>`<span class="mp" style="--c1:${m[5]};--c2:${m[6]}"><img src="photos/p${MPH[i][0]}.jpg" alt="${esc(m[0])}" loading="lazy" decoding="async"></span>`;
+const av=(m,i)=>`<span class="mp" style="--c1:${m[5]};--c2:${m[6]}"><img src="p${MPH[i][0]}.jpg" alt="${esc(m[0])}" loading="lazy" decoding="async"></span>`;
 const mrow=document.getElementById('mrow'),mdet=document.getElementById('mdet');
 mrow.innerHTML=MEM.map((m,i)=>`<button type="button" class="m" data-i="${i}" aria-expanded="false" aria-controls="mdet">${av(m,i)}<div><b>${esc(m[0])}</b><span>${esc(m[4])}</span></div></button>`).join('');
 mdet.addEventListener('click',e=>{const tb=e.target.closest("[data-tab]");if(tb){const n=+tb.dataset.tab;mdet.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-selected",String(+x.dataset.tab===n)));mdet.querySelectorAll(".mpan").forEach((p,j)=>p.hidden=j!==n);return}const t=e.target.closest('[data-p]');if(!t)return;const i=+mdet.dataset.i;PV.open(MEM[i][0],MPH[i],+t.dataset.p)});
@@ -876,7 +876,7 @@ mrow.addEventListener('click',e=>{const b=e.target.closest('.m');if(!b)return;co
  if(open){mdet.className='mdet';return}
  b.setAttribute('aria-expanded','true');const mi=+b.dataset.i,m=MEM[mi];mdet.dataset.i=mi;
  mdet.style.setProperty("--mc",m[5]);
- mdet.innerHTML=`<div class="mtop"><h4>${esc(m[0])} <span class="small">${esc(m[2])}</span></h4><div class="mtabs" role="tablist" aria-label="ข้อมูล ${esc(m[0])}"><button type="button" role="tab" aria-selected="true" data-tab="0">โปรไฟล์</button><button type="button" role="tab" aria-selected="false" data-tab="1">ผลงานโซโล่</button></div></div><div class="mpan" role="tabpanel"><div class="mps">${MPH[mi].map((p,j)=>`<button type="button" data-p="${j}" aria-label="ดูรูป ${esc(m[0])} ภาพที่ ${j+1}"><img src="photos/p${p}.jpg" alt=""></button>`).join('')}</div><dl><dt>ชื่อจริง</dt><dd>${esc(m[1])}</dd></dl><dl><dt>วันเกิด</dt><dd>${esc(m[3])}</dd></dl><dl><dt>ตำแหน่ง</dt><dd>${esc(m[4])}</dd></dl><dl><dt>เกร็ดน่ารู้</dt><dd>${esc(m[7])}</dd></dl></div><div class="mpan msolo" role="tabpanel" hidden>${soloHTML(mi)}</div>`;
+ mdet.innerHTML=`<div class="mtop"><h4>${esc(m[0])} <span class="small">${esc(m[2])}</span></h4><div class="mtabs" role="tablist" aria-label="ข้อมูล ${esc(m[0])}"><button type="button" role="tab" aria-selected="true" data-tab="0">โปรไฟล์</button><button type="button" role="tab" aria-selected="false" data-tab="1">ผลงานโซโล่</button></div></div><div class="mpan" role="tabpanel"><div class="mps">${MPH[mi].map((p,j)=>`<button type="button" data-p="${j}" aria-label="ดูรูป ${esc(m[0])} ภาพที่ ${j+1}"><img src="p${p}.jpg" alt=""></button>`).join('')}</div><dl><dt>ชื่อจริง</dt><dd>${esc(m[1])}</dd></dl><dl><dt>วันเกิด</dt><dd>${esc(m[3])}</dd></dl><dl><dt>ตำแหน่ง</dt><dd>${esc(m[4])}</dd></dl><dl><dt>เกร็ดน่ารู้</dt><dd>${esc(m[7])}</dd></dl></div><div class="mpan msolo" role="tabpanel" hidden>${soloHTML(mi)}</div>`;
  mdet.className='mdet on'});
 
 // ชื่อผู้เข้าชม: เก็บในเครื่องนี้เท่านั้น (ไม่ใช่ล็อกอินจริง)
@@ -969,7 +969,7 @@ el.style.setProperty('--bc1',m[5]);el.style.setProperty('--bc2',m[6]);
 if(isToday)el.classList.add('today');
 const songs=SOLO[n.i].filter(s=>BY[k(s)]);
 const conf=isToday?`<div class="conf" aria-hidden="true">${Array.from({length:24},(_,j)=>`<i style="left:${(j*41)%100}%;background:${['#ffd34d','#ff7bb0','#fff','#9b5cff','#3ddc84'][j%5]};animation-duration:${3+(j%5)*.7}s;animation-delay:${(j%7)*.4}s"></i>`).join('')}</div>`:'';
-el.innerHTML=`${conf}<div class="bmain"><div class="bav"><img src="photos/p${MPH[n.i][0]}.jpg" alt="${esc(m[0])}"></div>
+el.innerHTML=`${conf}<div class="bmain"><div class="bav"><img src="p${MPH[n.i][0]}.jpg" alt="${esc(m[0])}"></div>
 <div class="binfo"><small>${isToday?'วันนี้วันเกิด!':'วันเกิดเมมเบอร์ถัดไป'}</small><h3>${isToday?`สุขสันต์วันเกิด ${esc(m[0])} 🎉`:esc(m[0])}</h3><p>${esc(m[1])} · ${n.d} ${n.mo} · ${isToday?'ครบ':'จะครบ'} ${n.age} ปี</p></div>
 <div class="bcount">${isToday?'<b>🎂</b><span>วันนี้เลย!</span>':`<b>${n.days}</b><span>วัน</span>`}</div></div>
 ${songs.length?`<div class="bsongs"><span>${isToday?'ฉลองด้วยเพลงเดี่ยวของ '+esc(m[0])+':':'เพลงเดี่ยวแนะนำ:'}</span>${songs.map(s=>`<button type="button" data-song="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}
@@ -1019,7 +1019,7 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('[data-k],[d
 
 // ดูรูปสมาชิกเต็มจอ
 {const pvi=document.getElementById("pvi");
-const show=i=>{const n=PV.set.length;PV.cur=(i+n)%n;const th=document.querySelectorAll("#mdet .mps img")[PV.cur];pvi.src=th?th.src:`photos/p${PV.set[PV.cur]}.jpg`;pvi.alt=PV.name;document.getElementById("pvc").textContent=`${PV.name} · ${PV.cur+1} / ${n}`;const one=n<2;pvp.hidden=one;pvn.hidden=one};
+const show=i=>{const n=PV.set.length;PV.cur=(i+n)%n;const th=document.querySelectorAll("#mdet .mps img")[PV.cur];pvi.src=th?th.src:`p${PV.set[PV.cur]}.jpg`;pvi.alt=PV.name;document.getElementById("pvc").textContent=`${PV.name} · ${PV.cur+1} / ${n}`;const one=n<2;pvp.hidden=one;pvn.hidden=one};
 const pvp=document.getElementById("pvp"),pvn=document.getElementById("pvn");
 PV.open=(name,set,i)=>{PV.name=name;PV.set=set;show(i);pv.showModal?pv.showModal():pv.setAttribute("open","")};
 pvp.addEventListener("click",()=>show(PV.cur-1));pvn.addEventListener("click",()=>show(PV.cur+1));
