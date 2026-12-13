@@ -651,7 +651,7 @@ footer{border-top:4px solid;border-image:linear-gradient(90deg,var(--red),var(--
     <div class="k"><b>360°</b><h3>เวทีทรงศาลา</h3><p>เวทีกลางสนามได้แรงบันดาลใจจากศาลาคยองฮเวรู ในพระราชวังคย็องบก นั่งตรงไหนก็เห็นเวที</p></div>
     <div class="k"><b>ARIRANG</b><h3>อัลบั้มคัมแบ็ก</h3><p>ออก 20 มี.ค. 2026 พร้อมซิงเกิลนำ "Swim" ตัวอัลบั้มขึ้นอันดับ 1 บนชาร์ตอัลบั้ม Billboard 200</p></div>
     <div class="k"><b>2–3 เพลง</b><h3>เพลงเซอร์ไพรส์</h3><p>สุ่มจากทุกยุคของวง ปกติ 2 เพลงต่อคืน บางคืนเพิ่มเป็น 3 เช่นกรุงเทพฯ 5 ธ.ค. ที่จอขัดข้อง จึงแถมให้</p></div>
-    <div class="k"><b>88 โชว์</b><h3>ทัวร์ใหญ่ที่สุดของวง</h3><p>เปิดที่โกยาง 9 เม.ย. 2026 ปิดที่ฟิลิปปินส์ 16 มี.ค. 2027 รายได้เกิน 777 ล้านดอลลาร์จาก 65 โชว์แรก</p></div>
+    <div class="k"><b>97 โชว์</b><h3>ทัวร์ใหญ่ที่สุดของวง</h3><p>เปิดที่โกยาง 9 เม.ย. 2026 ปิดที่โตเกียว 28 เม.ย. 2027 รายได้เกิน 777 ล้านดอลลาร์จาก 65 โชว์แรก</p></div>
     <div class="k"><b>MAKNAE</b><h3>คำที่ได้ยินบ่อย</h3><p>มักเน่ = น้องเล็กของวง (Jung Kook) · ฮยอง = พี่ชาย · บังทัน = ชื่อเกาหลีของ BTS ย่อมาจาก 방탄소년단</p></div>
   </div>
 </div></section>
@@ -795,9 +795,12 @@ const NEXT=[
 ['เมลเบิร์น','Marvel Stadium',11,['2027-02-10','2027-02-12','2027-02-13']],
 ['ซิดนีย์','Accor Stadium',11,['2027-02-20','2027-02-21']],
 ['ฮ่องกง','Kai Tak Stadium',8,['2027-03-04','2027-03-06','2027-03-07']],
-['บูลากัน (มะนิลา)','Philippine Sports Stadium',8,['2027-03-13','2027-03-14','2027-03-16']]];
-// เวลาเริ่มคอน (เวลาท้องถิ่น) ใส่เฉพาะเมืองที่ประกาศแล้ว
-const START={'กัวลาลัมเปอร์':'19:30'};
+['บูลากัน (มะนิลา)','Philippine Sports Stadium',8,['2027-03-13','2027-03-14','2027-03-16']],
+['ซัปโปโร','Sapporo Dome (Daiwa House PREMIST DOME)',9,['2027-03-27','2027-03-28']],
+['โตเกียว','MUFG Stadium (Japan National Stadium)',9,['2027-04-08','2027-04-10','2027-04-11','2027-04-24','2027-04-25','2027-04-27','2027-04-28']]];
+// เวลาเริ่มคอน (เวลาท้องถิ่น) ใส่เฉพาะเมืองที่ประกาศแล้ว ถ้าบางวันเวลาไม่เหมือนวันอื่น ใส่แบบ 'เมือง|YYYY-MM-DD' เพิ่ม
+const START={'กัวลาลัมเปอร์':'19:30','ซัปโปโร':'17:00','ซัปโปโร|2027-03-28':'16:00','โตเกียว':'18:00','โตเกียว|2027-04-28':'16:00'};
+const stOf=(c,d)=>START[c+'|'+d]||START[c];
 {
 const fd=s=>{const[y,m,d]=s.split('-').map(Number);return `${d} ${TM[m-1]} ${y}`};
 const dayN=s=>Math.round(Date.parse(s+'T00:00:00Z')/864e5);
@@ -829,7 +832,7 @@ else{
       set('cdd',Math.floor(t/86400));set('cdh',p(Math.floor(t%86400/3600)));set('cdm',p(Math.floor(t%3600/60)));set('cds',p(t%60))};
     const tm=setInterval(tick,1000);tick()}
   // วันคอน: นับถอยหลังถึงเวลาคอนเริ่ม แล้วเปลี่ยนเป็น "กำลังแสดง" และ "จบแล้ว"
-  if(isToday){const st=START[nx.c]||'19:30',est=!START[nx.c],p=n=>String(n).padStart(2,'0');
+  if(isToday){const st=stOf(nx.c,nx.d)||'19:30',est=!stOf(nx.c,nx.d),p=n=>String(n).padStart(2,'0');
     const sMs=Date.parse(nx.d+'T'+st+':00Z')-nx.tz*36e5,eMs=sMs+3.5*36e5;
     const [sh,sm]=st.split(':').map(Number),th=((sh-(nx.tz-7))%24+24)%24;
     const ttl=document.getElementById('tdy'),cd=document.getElementById('cd'),nt=ne.querySelector('.note');
@@ -948,11 +951,13 @@ if(nx&&ne){const cur=up.findIndex(u=>u.c===nx.c),nc=up[cur+1];
 const hm=tz=>new Date(Date.now()+tz*36e5).toISOString().slice(11,16);
 const tdiff=tz=>{const d=tz-7;return d===0?'เวลาเดียวกับไทย':d>0?`เร็วกว่าไทย ${d} ชม.`:`ช้ากว่าไทย ${-d} ชม.`};
 const thaiOf=(t,tz)=>{const[h,m]=t.split(':').map(Number);return `${String(((h-(tz-7))%24+24)%24).padStart(2,'0')}:${String(m).padStart(2,'0')}`};
-const startTxt=(c,tz)=>START[c]?`คอนเริ่ม ${START[c]} น. เวลาท้องถิ่น (${thaiOf(START[c],tz)} น. เวลาไทย)`:'เวลาเริ่มคอนยังไม่ประกาศ';
-if(nx&&ne){const h=`<div class="ltime"><span>🕐 ตอนนี้ที่${esc(nx.c)} <b class="clk" data-tz="${nx.tz}">${hm(nx.tz)}</b> น. · ${tdiff(nx.tz)}</span>${A.nowLocal(nx.tz)===nx.d?'':`<span>${startTxt(nx.c,nx.tz)}</span>`}</div>`;
+const startTxt=(c,tz,d)=>{const s=d?stOf(c,d):START[c];return s?`คอนเริ่ม ${s} น. เวลาท้องถิ่น (${thaiOf(s,tz)} น. เวลาไทย)`:'เวลาเริ่มคอนยังไม่ประกาศ'};
+// วันที่เวลาเริ่มไม่เหมือนวันอื่นของเมืองนั้น
+const exTxt=c=>Object.keys(START).filter(k=>k.startsWith(c+'|')).map(k=>`<br>ยกเว้น ${sh(k.split('|')[1])} เริ่ม ${START[k]} น.`).join('');
+if(nx&&ne){const h=`<div class="ltime"><span>🕐 ตอนนี้ที่${esc(nx.c)} <b class="clk" data-tz="${nx.tz}">${hm(nx.tz)}</b> น. · ${tdiff(nx.tz)}</span>${A.nowLocal(nx.tz)===nx.d?'':`<span>${startTxt(nx.c,nx.tz,nx.d)}</span>`}</div>`;
   const nn=ne.querySelector('.nnext');nn?nn.insertAdjacentHTML('beforebegin',h):ne.insertAdjacentHTML('beforeend',h)}
 document.querySelectorAll('#tup .tc').forEach((el,i)=>{const u=up[i];if(!u)return;
-  el.insertAdjacentHTML('beforeend',`<p class="tlt">🕐 ตอนนี้ <b class="clk" data-tz="${u.tz}">${hm(u.tz)}</b> น. · ${tdiff(u.tz)}${START[u.c]?`<br>${startTxt(u.c,u.tz)}`:''}</p>`)});
+  el.insertAdjacentHTML('beforeend',`<p class="tlt">🕐 ตอนนี้ <b class="clk" data-tz="${u.tz}">${hm(u.tz)}</b> น. · ${tdiff(u.tz)}${START[u.c]?`<br>${startTxt(u.c,u.tz)}${exTxt(u.c)}`:''}</p>`)});
 setInterval(()=>document.querySelectorAll('.clk').forEach(e=>e.textContent=hm(+e.dataset.tz)),15000);
 }
 
