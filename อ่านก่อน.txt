@@ -1,0 +1,4 @@
+โฟลเดอร์นี้คือเว็บ ARIRANG Surprise Diary ที่พร้อมอัปโหลดขึ้น GitHub Pages
+- index.html  = หน้าเว็บ (สำเนาจาก bts-arirang-tour/songs.html)
+- photos/     = รูปเมมเบอร์ที่ถ่ายจากคอนเอง (p1–p16)
+อัปโหลดเฉพาะ index.html และโฟลเดอร์ photos ไม่ต้องอัปโหลดไฟล์นี้
