@@ -231,6 +231,8 @@ footer{border-top:4px solid;border-image:linear-gradient(90deg,var(--red),var(--
 .ls em.r{background:#ffffff1f;color:var(--ink)}
 .cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 14px}
 .cd div{background:#00000040;border:1px solid #ffffff1a;border-radius:12px;padding:10px 4px;text-align:center}
+.today .lv{display:inline-block;width:.42em;height:.42em;border-radius:50%;background:#ff2e45;margin:0 .3em .12em 0;vertical-align:middle;animation:lvp 1.2s ease-in-out infinite}@keyframes lvp{50%{opacity:.35;transform:scale(.8)}}
+.cd.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .cd b{display:block;font:800 clamp(24px,3.4vw,34px)/1 Prompt,sans-serif;font-variant-numeric:tabular-nums}
 .cd span{font-size:12px;color:var(--mute)}
 .today{font:800 clamp(30px,5vw,44px)/1.1 Prompt,sans-serif;background:linear-gradient(90deg,#ff7bb0,#9b5cff);-webkit-background-clip:text;background-clip:text;color:transparent;margin:6px 0 12px}
@@ -793,6 +795,8 @@ const NEXT=[
 ['ซิดนีย์','Accor Stadium',11,['2027-02-20','2027-02-21']],
 ['ฮ่องกง','Kai Tak Stadium',8,['2027-03-04','2027-03-06','2027-03-07']],
 ['บูลากัน (มะนิลา)','Philippine Sports Stadium',8,['2027-03-13','2027-03-14','2027-03-16']]];
+// เวลาเริ่มคอน (เวลาท้องถิ่น) ใส่เฉพาะเมืองที่ประกาศแล้ว
+const START={'กัวลาลัมเปอร์':'19:30'};
 {
 const fd=s=>{const[y,m,d]=s.split('-').map(Number);return `${d} ${TM[m-1]} ${y}`};
 const dayN=s=>Math.round(Date.parse(s+'T00:00:00Z')/864e5);
@@ -815,13 +819,25 @@ if(!nx){ne.innerHTML=`<span class="nk pu">ทัวร์</span><h3>จบทั
 else{
   const isToday=nx.d===nowLocal(nx.tz),left=shows.filter(s=>!doneKeys.has(s.d)&&s.d>=nowLocal(s.tz)).length;
   ne.innerHTML=`<span class="nk pu">${isToday?'คืนนี้':'คอนถัดไป'}</span><h3>${esc(nx.c)} คืนที่ ${nx.i}/${nx.n}</h3><p class="when">${fd(nx.d)} · ${esc(nx.v)}</p>
-  ${isToday?'<p class="today">คืนนี้มีคอน!</p>':'<div class="cd" id="cd"><div><b id="cdd">–</b><span>วัน</span></div><div><b id="cdh">–</b><span>ชั่วโมง</span></div><div><b id="cdm">–</b><span>นาที</span></div><div><b id="cds">–</b><span>วินาที</span></div></div>'}
+  ${isToday?'<p class="today" id="tdy">คืนนี้มีคอน!</p><div class="cd c3" id="cd"><div><b id="cdh">–</b><span>ชั่วโมง</span></div><div><b id="cdm">–</b><span>นาที</span></div><div><b id="cds">–</b><span>วินาที</span></div></div>':'<div class="cd" id="cd"><div><b id="cdd">–</b><span>วัน</span></div><div><b id="cdh">–</b><span>ชั่วโมง</span></div><div><b id="cdm">–</b><span>นาที</span></div><div><b id="cds">–</b><span>วินาที</span></div></div>'}
   <ul class="nlist">${nx.ds.map(d=>`<li class="${d===nx.d?'t':''}">${fd(d).replace(/ \d{4}$/,'')}</li>`).join('')}</ul>
   <p class="note">นับถึงเที่ยงคืนของวันคอนตามเวลาท้องถิ่น · เหลืออีก ${left} คืนในทัวร์</p>`;
   if(!isToday){const target=Date.parse(nx.d+'T00:00:00Z')-nx.tz*36e5,p=n=>String(n).padStart(2,'0');
     const tick=()=>{let t=Math.max(0,Math.floor((target-Date.now())/1000));
       if(t===0){clearInterval(tm);return}
       set('cdd',Math.floor(t/86400));set('cdh',p(Math.floor(t%86400/3600)));set('cdm',p(Math.floor(t%3600/60)));set('cds',p(t%60))};
+    const tm=setInterval(tick,1000);tick()}
+  // วันคอน: นับถอยหลังถึงเวลาคอนเริ่ม แล้วเปลี่ยนเป็น "กำลังแสดง" และ "จบแล้ว"
+  if(isToday){const st=START[nx.c]||'19:30',est=!START[nx.c],p=n=>String(n).padStart(2,'0');
+    const sMs=Date.parse(nx.d+'T'+st+':00Z')-nx.tz*36e5,eMs=sMs+3.5*36e5;
+    const [sh,sm]=st.split(':').map(Number),th=((sh-(nx.tz-7))%24+24)%24;
+    const ttl=document.getElementById('tdy'),cd=document.getElementById('cd'),nt=ne.querySelector('.note');
+    const base=`เหลืออีก ${left} คืนในทัวร์`;
+    const tick=()=>{const now=Date.now();
+      if(now<sMs){let t=Math.floor((sMs-now)/1000);set('cdh',p(Math.floor(t/3600)));set('cdm',p(Math.floor(t%3600/60)));set('cds',p(t%60));
+        nt.textContent=`นับถึงคอนเริ่ม ${est?'ประมาณ ':''}${st} น. เวลาท้องถิ่น (${p(th)}:${p(sm)} น. เวลาไทย)${est?' · เวลาจริงยังไม่ประกาศ':''} · ${base}`}
+      else if(now<eMs){ttl.innerHTML='<i class="lv"></i>กำลังแสดงอยู่!';cd.style.display='none';nt.textContent=`รอลุ้นเพลงเซอร์ไพรส์หลัง Dynamite 💜 · ${base}`}
+      else{ttl.textContent='คอนคืนนี้จบแล้ว';cd.style.display='none';nt.textContent=`เพลงเซอร์ไพรส์คืนนี้จะขึ้นในเว็บหลังมีข้อมูลยืนยัน · ${base}`;clearInterval(tm)}};
     const tm=setInterval(tick,1000);tick()}
 }
 // รู้หรือไม่ (บางข้อสุ่มใหม่ทุกวัน)
@@ -928,12 +944,11 @@ if(nx&&ne){const cur=up.findIndex(u=>u.c===nx.c),nc=up[cur+1];
     ne.insertAdjacentHTML('beforeend',`<div class="nnext"><span>เมืองถัดไป → <b>${esc(nc.c)}</b> · ${sh(nc.left[0])} (อีก ${dn} วัน)</span><a href="#tour">ดูทุกเมือง ›</a></div>`)}
   else ne.insertAdjacentHTML('beforeend',`<div class="nnext"><span>เมืองสุดท้ายของทัวร์ 💜</span><a href="#tour">ดูทุกเมือง ›</a></div>`)}
 // เวลาท้องถิ่นของเมืองที่มีคอน (เวลาเริ่มใส่เฉพาะที่ประกาศแล้ว)
-const START={'กัวลาลัมเปอร์':'19:30'};
 const hm=tz=>new Date(Date.now()+tz*36e5).toISOString().slice(11,16);
 const tdiff=tz=>{const d=tz-7;return d===0?'เวลาเดียวกับไทย':d>0?`เร็วกว่าไทย ${d} ชม.`:`ช้ากว่าไทย ${-d} ชม.`};
 const thaiOf=(t,tz)=>{const[h,m]=t.split(':').map(Number);return `${String(((h-(tz-7))%24+24)%24).padStart(2,'0')}:${String(m).padStart(2,'0')}`};
 const startTxt=(c,tz)=>START[c]?`คอนเริ่ม ${START[c]} น. เวลาท้องถิ่น (${thaiOf(START[c],tz)} น. เวลาไทย)`:'เวลาเริ่มคอนยังไม่ประกาศ';
-if(nx&&ne){const h=`<div class="ltime"><span>🕐 ตอนนี้ที่${esc(nx.c)} <b class="clk" data-tz="${nx.tz}">${hm(nx.tz)}</b> น. · ${tdiff(nx.tz)}</span><span>${startTxt(nx.c,nx.tz)}</span></div>`;
+if(nx&&ne){const h=`<div class="ltime"><span>🕐 ตอนนี้ที่${esc(nx.c)} <b class="clk" data-tz="${nx.tz}">${hm(nx.tz)}</b> น. · ${tdiff(nx.tz)}</span>${A.nowLocal(nx.tz)===nx.d?'':`<span>${startTxt(nx.c,nx.tz)}</span>`}</div>`;
   const nn=ne.querySelector('.nnext');nn?nn.insertAdjacentHTML('beforebegin',h):ne.insertAdjacentHTML('beforeend',h)}
 document.querySelectorAll('#tup .tc').forEach((el,i)=>{const u=up[i];if(!u)return;
   el.insertAdjacentHTML('beforeend',`<p class="tlt">🕐 ตอนนี้ <b class="clk" data-tz="${u.tz}">${hm(u.tz)}</b> น. · ${tdiff(u.tz)}${START[u.c]?`<br>${startTxt(u.c,u.tz)}`:''}</p>`)});
