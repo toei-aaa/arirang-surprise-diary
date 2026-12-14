@@ -261,6 +261,13 @@ footer{border-top:4px solid;border-image:linear-gradient(90deg,var(--red),var(--
 .ph h3{font-size:clamp(19px,2.4vw,23px);margin:0}
 .ph p{margin:2px 0 0;max-width:none}
 .pi{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,var(--pur2),var(--red))}
+.iab{background:linear-gradient(90deg,#2a1250,#3d0d16);border-bottom:1px solid var(--line);padding:12px 16px}
+.iab .in{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.iab p{margin:0;flex:1 1 260px;font-size:14.5px;line-height:1.5}
+.iab p b{color:#fff}
+.iab .iabb{display:flex;gap:8px;flex-wrap:wrap}
+.iab .gbtn{min-height:40px;padding:8px 14px;font-size:14px}
+.iab .iabx{background:none;border:0;color:var(--mute);font-size:22px;line-height:1;padding:6px 8px;cursor:pointer}
 .gbtn{min-height:46px;padding:10px 18px;border-radius:12px;border:0;background:linear-gradient(90deg,var(--pur2),var(--red));color:#fff;font:700 15.5px Prompt,sans-serif;cursor:pointer}
 .gbtn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);font-weight:600}
 .gbtn:disabled{opacity:.5;cursor:default}
@@ -539,6 +546,10 @@ footer{border-top:4px solid;border-image:linear-gradient(90deg,var(--red),var(--
 </style>
 </head>
 <body>
+<div class="iab" id="iab" hidden><div class="in">
+  <p id="iabt"><b>เปิดจากแอป<span id="iabapp"></span>อยู่ใช่ไหม?</b> ถ้าเปิดในเบราว์เซอร์จริง ปุ่มแชร์และการเซฟรูปดวงเพลงจะใช้ได้ครบกว่า</p>
+  <div class="iabb"><button type="button" class="gbtn" id="iabopen">เปิดใน Safari</button><button type="button" class="gbtn ghost" id="iabcopy">คัดลอกลิงก์</button><button type="button" class="iabx" id="iabx" aria-label="ปิดแถบนี้">×</button></div>
+</div></div>
 
 <header class="band hero"><div class="in">
   <div>
@@ -1298,13 +1309,37 @@ async function makeShot(){
   shotBlob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));
   const dlg=document.getElementById('shot');document.getElementById('shoti').src=shotURL;
   const touch=matchMedia('(pointer:coarse)').matches;
-  document.getElementById('shoth').textContent=touch?'กดค้างที่รูป แล้วเลือก "บันทึกรูปภาพ" หรือ "เพิ่มไปยังรูปภาพ" แล้วนำไปลงสตอรี่ได้เลย':'คลิกขวาที่รูป แล้วเลือก "บันทึกรูปภาพเป็น..." (Save Image As)';
+  document.getElementById('shoth').textContent=touch?'กดค้างที่รูป แล้วเลือก "บันทึกรูปภาพ" หรือ "เพิ่มไปยังรูปภาพ" แล้วนำไปลงสตอรี่ได้เลย':'คลิกขวาที่รูป แล้วเลือก "บันทึกรูปภาพเป็น..." (Save Image As)'+(document.documentElement.dataset.iab?' · ถ้ากดค้างแล้วไม่มีเมนูบันทึกรูป ให้เปิดเว็บนี้ใน Safari/Chrome ก่อน (ปุ่มด้านบนสุดของหน้า)':'');
   const file=shotBlob&&new File([shotBlob],`arirang-fortune-${todayISO}.jpg`,{type:'image/jpeg'});
   const sb=document.getElementById('shotshare');sb.hidden=!(file&&navigator.canShare&&navigator.canShare({files:[file]}));
   sb.onclick=()=>navigator.share({files:[file],title:'ดวงเพลงประจำวัน'}).catch(()=>{});
   if(!dlg.open)dlg.showModal();
 }
 document.getElementById('shotx').addEventListener('click',()=>document.getElementById('shot').close());
+
+// เปิดจากเบราว์เซอร์ในแอป (Instagram, Facebook, LINE, TikTok) ปุ่มแชร์และการเซฟรูปอาจใช้ไม่ได้ จึงแนะนำให้เปิดใน Safari/Chrome
+// แสดงเฉพาะตอนเป็นหน้าเว็บหลัก (ไม่ใช่ตอนอยู่ในกรอบของ claude.ai) และปิดแล้วไม่ขึ้นอีก
+{const ua=navigator.userAgent,m=ua.match(/Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly|BytedanceWebview/i);
+ let top=false;try{top=window.top===window}catch(e){}
+ if(m&&top&&/^https?:/.test(location.protocol)){
+  document.documentElement.dataset.iab='1';
+  const ios=/iPhone|iPad|iPod/.test(ua),u=location.href.split('#')[0],el=document.getElementById('iab');
+  const app=/Instagram/i.test(m[0])?'Instagram':/Line/i.test(m[0])?'LINE':/TikTok|musical|Bytedance/i.test(m[0])?'TikTok':'Facebook';
+  document.getElementById('iabapp').textContent=' '+app+' ';
+  let off=false;try{off=localStorage.getItem('iabX')==='1'}catch(e){}
+  if(!off)el.hidden=false;
+  const ob=document.getElementById('iabopen');
+  if(!ios)ob.textContent='เปิดในเบราว์เซอร์';
+  ob.addEventListener('click',()=>{
+    location.href=ios?'x-safari-'+u:'intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;end';
+    // ถ้าเปิดไม่ได้ (iOS เก่ากว่า 17) บอกวิธีเปิดเอง
+    setTimeout(()=>{if(document.visibilityState==='visible')document.getElementById('iabt').innerHTML='<b>เปิดเองได้ง่ายๆ:</b> กดปุ่ม ⋯ มุมขวาบน แล้วเลือก "เปิดในเบราว์เซอร์ภายนอก" (Open in external browser) หรือกดคัดลอกลิงก์แล้วไปวางใน Safari/Chrome'},1200)});
+  document.getElementById('iabcopy').addEventListener('click',async e=>{
+    let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(err){
+      const t=document.createElement('textarea');t.value=u;t.setAttribute('readonly','');t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();try{ok=document.execCommand('copy')}catch(x){}t.remove()}
+    e.target.textContent=ok?'คัดลอกแล้ว ✓':'คัดลอกไม่ได้ ลองกด ⋯ มุมขวาบน'});
+  document.getElementById('iabx').addEventListener('click',()=>{el.hidden=true;try{localStorage.setItem('iabX','1')}catch(e){}});
+ }}
 
 renderFortune(false);
 
